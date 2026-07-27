@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>READINESS · 訓練準備度</title>
+
+<!-- iOS 主畫面 App -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="READY">
+<meta name="theme-color" content="#0c0f14">
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<link rel="manifest" id="manifestLink" href="">
+
+<style>
+  :root{
+    --ink:#0c0f14;
+    --panel:#141922;
+    --panel-2:#1b212c;
+    --line:#252d3a;
+    --txt:#e8ecf2;
+    --muted:#8a94a6;
+    --faint:#5b6576;
+    --signal:#f2b64c;      /* 儀錶主色 琥珀 */
+    --go:#4ec98a;          /* 綠 */
+    --hold:#f2b64c;        /* 黃 */
+    --stop:#f2685a;        /* 紅 */
+    --go-dim:rgba(78,201,138,.14);
+    --hold-dim:rgba(242,182,76,.14);
+    --stop-dim:rgba(242,104,90,.14);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ink);
+    color:var(--txt);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    padding:
+      calc(env(safe-area-inset-top) + 8px)
+      calc(env(safe-area-inset-right) + 16px)
+      calc(env(safe-area-inset-bottom) + 32px)
+      calc(env(safe-area-inset-left) + 16px);
+    max-width:520px;
+    margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 18px}
+  .brand{font-family:var(--mono);font-weight:600;letter-spacing:.28em;font-size:13px;color:var(--signal)}
+  .brand small{display:block;letter-spacing:.02em;font-size:11px;color:var(--muted);font-family:var(--sans);margin-top:3px;font-weight:400}
+  .today{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+  .today b{display:block;color:var(--txt);font-size:15px;font-weight:600}
+
+  /* ---------- Gauge ---------- */
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;margin:4px 0 20px}
+  .gauge{position:relative;width:230px;height:230px}
+  .gauge svg{transform:rotate(0deg)}
+  .g-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .g-num .val{font-family:var(--mono);font-size:62px;font-weight:600;line-height:1;letter-spacing:-.02em}
+  .g-num .lab{margin-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.34em;font-weight:600}
+  .g-num .sub{margin-top:4px;font-size:12px;color:var(--muted)}
+
+  /* ---------- Verdict card ---------- */
+  .verdict{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);margin-bottom:22px;position:relative;overflow:hidden}
+  .verdict::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .verdict.go::before{background:var(--go)} .verdict.hold::before{background:var(--hold)} .verdict.stop::before{background:var(--stop)}
+  .verdict h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .verdict .dose{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px}
+  .verdict p{margin:0;font-size:14px;color:var(--txt);line-height:1.6}
+  .verdict .flag{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--stop);display:flex;gap:7px;align-items:flex-start}
+  .verdict .flag svg{flex:0 0 auto;margin-top:2px}
+
+  /* ---------- Sections ---------- */
+  .section{margin-bottom:26px}
+  .section > .head{display:flex;align-items:center;gap:10px;margin:0 2px 14px}
+  .section > .head .idx{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.1em}
+  .section > .head h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.02em}
+  .section > .head .hint{margin-left:auto;font-size:12px;color:var(--muted)}
+
+  /* ---------- Sliders ---------- */
+  .slider{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+  .slider .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+  .slider .name{font-size:14px;font-weight:600}
+  .slider .score{font-family:var(--mono);font-size:15px;color:var(--signal);font-weight:600}
+  .slider .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin:8px 2px 6px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:var(--panel-2);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--txt);border:3px solid var(--signal);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .pips{display:flex;justify-content:space-between;padding:0 11px;margin-top:7px}
+  .pips span{width:5px;height:5px;border-radius:50%;background:var(--line)}
+
+  /* ---------- Number fields ---------- */
+  .field{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+  .field label{flex:1;font-size:14px;font-weight:600}
+  .field label small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+  .field .delta{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;min-width:66px}
+  .field .delta.up{color:var(--stop)} .field .delta.dn{color:var(--go)} .field .delta.base{color:var(--faint)}
+  .field input[type=number]{width:88px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-family:var(--mono);font-size:17px;text-align:center;padding:9px 6px;-moz-appearance:textfield}
+  .field input[type=number]::-webkit-outer-spin-button,.field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .field .unit{font-family:var(--mono);font-size:12px;color:var(--muted);width:30px}
+
+  .collapse-btn{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--muted);padding:13px;font-size:13px;font-family:var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+  .collapse-btn .chev{transition:transform .2s}
+  .collapse-btn.open .chev{transform:rotate(180deg)}
+  .obj-body{display:none}
+  .obj-body.open{display:block}
+  .note-inline{font-size:12px;color:var(--faint);margin:2px 4px 12px;line-height:1.5}
+
+  .wrist{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .wrist .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .wrist.on .box{background:var(--stop);border-color:var(--stop)}
+  .wrist .box svg{opacity:0;transition:.15s} .wrist.on .box svg{opacity:1}
+  .wrist span{font-size:14px}
+
+  .save{width:100%;background:var(--signal);color:#1a1205;border:none;border-radius:14px;padding:17px;font-size:16px;font-weight:700;font-family:var(--sans);cursor:pointer;margin-top:4px;letter-spacing:.02em}
+  .save:active{transform:scale(.99)}
+  .saved-toast{text-align:center;font-size:13px;color:var(--go);height:18px;margin-top:9px;opacity:0;transition:opacity .3s}
+  .saved-toast.show{opacity:1}
+
+  /* ---------- Trend ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .trend-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:12px;justify-content:center;font-family:var(--mono)}
+  .trend-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .empty{color:var(--faint);font-size:13px;text-align:center;padding:22px 0}
+
+  /* ---------- Baseline panel ---------- */
+  .base-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .base-cell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .base-cell .k{font-size:12px;color:var(--muted)}
+  .base-cell .v{font-family:var(--mono);font-size:20px;font-weight:600;margin-top:3px}
+  .base-cell .v small{font-size:12px;color:var(--faint);font-weight:400}
+  .base-cell .n{font-size:11px;color:var(--faint);margin-top:3px}
+
+  /* ---------- History ---------- */
+  .hist-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .hist-row:last-child{border-bottom:none}
+  .hist-row .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .hist-row .d{font-family:var(--mono);font-size:13px;color:var(--muted);width:74px}
+  .hist-row .r{font-family:var(--mono);font-size:16px;font-weight:600;width:38px}
+  .hist-row .bits{font-size:11px;color:var(--faint);margin-left:auto;font-family:var(--mono)}
+
+  /* ---------- Data controls ---------- */
+  .data-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .data-btns button{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:13px;font-family:var(--sans);cursor:pointer}
+  .data-btns button.danger{color:var(--stop);border-color:rgba(242,104,90,.3)}
+  .privacy{font-size:11px;color:var(--faint);margin-top:12px;line-height:1.6;text-align:center}
+  .ios-hint{background:var(--hold-dim);border:1px solid rgba(242,182,76,.3);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--txt);line-height:1.6;margin-bottom:22px}
+  .ios-hint b{color:var(--signal)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">READINESS<small>訓練準備度</small></div>
+  <div class="today"><b id="todayDate">—</b><span id="todayWeek">—</span></div>
+</header>
+
+<div id="iosHint" class="ios-hint" style="display:none">
+  <b>加到主畫面：</b>在 Safari 點分享 → <b>加入主畫面</b>，之後從桌面圖示開啟就像 App，且會全螢幕。（此提示只在瀏覽器內顯示）
+</div>
+
+<!-- Gauge -->
+<div class="gauge-wrap">
+  <div class="gauge">
+    <svg viewBox="0 0 230 230" width="230" height="230">
+      <circle cx="115" cy="115" r="100" fill="none" stroke="var(--panel-2)" stroke-width="14"/>
+      <circle id="gaugeArc" cx="115" cy="115" r="100" fill="none" stroke="var(--signal)"
+        stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="628" stroke-dashoffset="628"
+        transform="rotate(-90 115 115)"/>
+    </svg>
+    <div class="g-num">
+      <div class="val" id="gaugeVal">--</div>
+      <div class="lab" id="gaugeLab">—</div>
+      <div class="sub" id="gaugeSub">今日尚未評分</div>
+    </div>
+  </div>
+</div>
+
+<!-- Verdict -->
+<div class="verdict" id="verdict">
+  <h3 id="vTitle">先完成下方評分</h3>
+  <div class="dose" id="vDose"></div>
+  <p id="vText">拉動下方滑桿與填入睡眠時數，儀錶會即時預覽今日準備度；按「儲存今日」記錄下來。</p>
+  <div class="flag" id="vFlag" style="display:none"></div>
+</div>
+
+<!-- 1. Subjective -->
+<div class="section">
+  <div class="head"><span class="idx">01</span><h2>主觀狀態</h2><span class="hint">5 = 最好</span></div>
+  <div id="sliders"></div>
+</div>
+
+<!-- 2. Sleep + objective -->
+<div class="section">
+  <div class="head"><span class="idx">02</span><h2>睡眠與客觀指標</h2></div>
+
+  <div class="field">
+    <label>睡眠時長<small>昨晚實際睡著時間</small></label>
+    <input type="number" id="sleepH" step="0.5" min="0" max="14" inputmode="decimal">
+    <span class="unit">hr</span>
+  </div>
+
+  <button class="collapse-btn" id="objToggle">
+    <span>展開穿戴裝置指標（選填）</span>
+    <span class="chev">▾</span>
+  </button>
+
+  <div class="obj-body" id="objBody">
+    <div class="note-inline">起床後量測最準。留白代表當天不記；連續累積約 4 天以上才會建立基線並納入計分，之前僅顯示不計分。</div>
+    <div class="field">
+      <label>晨間靜息心率 RHR<small>比基線高 5–7↑ 為警訊</small></label>
+      <input type="number" id="rhr" step="1" min="30" max="120" inputmode="numeric">
+      <span class="unit">bpm</span>
+      <span class="delta base" id="rhrDelta"></span>
+    </div>
+    <div class="field">
+      <label>HRV<small>越高通常越恢復</small></label>
+      <input type="number" id="hrv" step="1" min="5" max="250" inputmode="numeric">
+      <span class="unit">ms</span>
+      <span class="delta base" id="hrvDelta"></span>
+    </div>
+    <div class="field">
+      <label>握力<small>中立握、無痛才測；掉 5–10%↑ 代表 CNS 未復原</small></label>
+      <input type="number" id="grip" step="0.1" min="5" max="90" inputmode="decimal">
+      <span class="unit">kg</span>
+      <span class="delta base" id="gripDelta"></span>
+    </div>
+  </div>
+
+  <div class="wrist" id="wristFlag">
+    <div class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <span>今日右腕不適（TFCC／ECU）</span>
+  </div>
+</div>
+
+<button class="save" id="saveBtn">儲存今日</button>
+<div class="saved-toast" id="toast">已記錄 ✓</div>
+
+<!-- 3. Trend -->
+<div class="section" style="margin-top:30px">
+  <div class="head"><span class="idx">03</span><h2>趨勢</h2><span class="hint" id="trendRange">近 14 天</span></div>
+  <div class="card">
+    <canvas id="trend" width="640" height="260" style="width:100%;height:auto;display:block"></canvas>
+    <div class="trend-legend">
+      <span><i style="background:var(--go)"></i>綠 ≥70</span>
+      <span><i style="background:var(--hold)"></i>黃 50–69</span>
+      <span><i style="background:var(--stop)"></i>紅 &lt;50</span>
+    </div>
+    <div class="empty" id="trendEmpty" style="display:none">尚無紀錄。存下第一天後就會開始畫線。</div>
+  </div>
+</div>
+
+<!-- 4. Baseline -->
+<div class="section">
+  <div class="head"><span class="idx">04</span><h2>個人基線</h2><span class="hint">近 14 天均值</span></div>
+  <div class="base-grid" id="baseGrid"></div>
+</div>
+
+<!-- 5. History -->
+<div class="section">
+  <div class="head"><span class="idx">05</span><h2>紀錄</h2><span class="hint">點列可載入編輯</span></div>
+  <div class="card" id="histCard">
+    <div class="empty" id="histEmpty">還沒有紀錄。</div>
+  </div>
+</div>
+
+<!-- 6. Data -->
+<div class="section">
+  <div class="head"><span class="idx">06</span><h2>資料</h2></div>
+  <div class="data-btns">
+    <button id="exportBtn">匯出備份 JSON</button>
+    <button id="importBtn">匯入 JSON</button>
+    <button id="clearBtn" class="danger">清除全部</button>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+  </div>
+  <div class="privacy">資料只存在這台裝置的瀏覽器（localStorage），不會上傳到任何伺服器。換裝置、清瀏覽資料或 iOS 長期未開啟都可能清空——請定期用上方「匯出備份」。</div>
+</div>
+
+<script>
+"use strict";
+const KEY="readiness_v1";
+const WEEK=["日","一","二","三","四","五","六"];
+
+/* ---------- metric config ---------- */
+const SUBS=[
+  {id:"sleepQ", name:"睡眠品質", lo:"很差", hi:"很好"},
+  {id:"energy", name:"精神活力", lo:"很累", hi:"充沛"},
+  {id:"soreness",name:"肌肉痠痛", lo:"很痛", hi:"無痛"},
+  {id:"stress",  name:"壓力",     lo:"很大", hi:"放鬆"},
+  {id:"mood",    name:"心情",     lo:"很差", hi:"很好"},
+];
+
+/* ---------- storage ---------- */
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};} }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ---------- baseline (from entries strictly before given date) ---------- */
+function baselineFor(field, beforeDate){
+  const data=load();
+  const vals=Object.keys(data).filter(k=>k<beforeDate).sort().slice(-14)
+    .map(k=>data[k][field]).filter(v=>typeof v==="number" && !isNaN(v));
+  if(vals.length<4) return {avg:null, n:vals.length};
+  return {avg: vals.reduce((a,b)=>a+b,0)/vals.length, n:vals.length};
+}
+
+/* ---------- scoring ---------- */
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function computeReadiness(e, forDate){
+  const parts=[]; const flags=[];
+  // subjective (always)
+  let sum=0,cnt=0;
+  SUBS.forEach(s=>{ if(typeof e[s.id]==="number"){sum+=e[s.id];cnt++;} });
+  if(cnt>0){
+    const subNorm=(sum-cnt)/(cnt*4); // 1..5 -> 0..1
+    parts.push({w:0.40, s:subNorm});
+    if(typeof e.soreness==="number" && e.soreness<=1) flags.push("肌肉嚴重痠痛未退。");
+  }
+  // sleep hours (absolute; always if present)
+  if(typeof e.sleepH==="number" && e.sleepH>0){
+    const sScore=clamp((e.sleepH-5)/3,0,1); // <5h=0, >=8h=1
+    parts.push({w:0.25, s:sScore});
+    if(e.sleepH<5) flags.push("睡眠時數過低（<5 小時）。");
+  }
+  // objective vs baseline
+  const rhrB=baselineFor("rhr",forDate);
+  if(typeof e.rhr==="number" && rhrB.avg!=null){
+    const dev=e.rhr-rhrB.avg;
+    parts.push({w:0.15, s:clamp(1-Math.max(0,dev)/10,0,1)});
+    if(dev>=7) flags.push("靜息心率明顯高於基線。");
+  }
+  const hrvB=baselineFor("hrv",forDate);
+  if(typeof e.hrv==="number" && hrvB.avg!=null){
+    const ratio=e.hrv/hrvB.avg;
+    parts.push({w:0.10, s:clamp((ratio-0.7)/0.3,0,1)});
+  }
+  const gripB=baselineFor("grip",forDate);
+  if(typeof e.grip==="number" && gripB.avg!=null){
+    const ratio=e.grip/gripB.avg;
+    parts.push({w:0.10, s:clamp((ratio-0.85)/0.15,0,1)});
+  }
+  if(parts.length===0) return {score:null, light:null, flags:[]};
+  const wsum=parts.reduce((a,p)=>a+p.w,0);
+  let score=Math.round(parts.reduce((a,p)=>a+p.w*p.s,0)/wsum*100);
+  // safety caps -> nudge toward rest
+  if(typeof e.sleepH==="number" && e.sleepH>0 && e.sleepH<5) score=Math.min(score,55);
+  if(typeof e.soreness==="number" && e.soreness<=1) score=Math.min(score,60);
+  if(typeof e.rhr==="number" && rhrB.avg!=null && (e.rhr-rhrB.avg)>=7) score=Math.min(score,55);
+  score=clamp(score,0,100);
+  const light = score>=70?"go" : score>=50?"hold":"stop";
+  return {score, light, flags};
+}
+
+/* ---------- recommendation copy (tied to prescription) ---------- */
+const REC={
+  go:{ title:"綠燈 · 照計畫上緣", dose:"RPE 靠近 8 · RIR 2 · 不做力竭",
+    text:"恢復良好。主項可嘗試小幅進步負荷（RDL／Trap Bar、Goblet/Front Squat）。訓練前先做 10–15 分鐘暖身流程（胸椎伸展、Cat-Camel、Wall Angel、Dead Bug、Bird Dog、Pallof Press）。維持 Push:Pull ≈ 1:2、單腳動作約占下肢 1/3。"},
+  hold:{ title:"黃燈 · 維持動作、降量", dose:"RPE 6.5–7 · RIR 3 · 減 1–2 組",
+    text:"恢復普通。動作照舊但降強度或退階負重，今天不追 PR、不加量。若中途覺得比預期吃力，優先砍組數而非硬撐。暖身流程照做。"},
+  stop:{ title:"紅燈 · 改矯正／活動度日", dose:"輕量技術 · 不做大重量",
+    text:"恢復不足。建議改成姿勢矯正與活動度為主（Foam Roller 胸椎、Open Book、Wall Angel、Dead Bug、Bird Dog、Side Plank、Pallof Press、單腳穩定），把大刺激往後挪，今晚優先補睡眠。硬撐大重量的風險大於收益。"},
+};
+
+/* ---------- render gauge + verdict ---------- */
+function paint(res){
+  const arc=document.getElementById("gaugeArc");
+  const C=2*Math.PI*100; // 628.3
+  const val=document.getElementById("gaugeVal");
+  const lab=document.getElementById("gaugeLab");
+  const sub=document.getElementById("gaugeSub");
+  const colorMap={go:"var(--go)",hold:"var(--hold)",stop:"var(--stop)"};
+  if(res.score==null){
+    arc.style.strokeDashoffset=C; arc.setAttribute("stroke","var(--panel-2)");
+    val.textContent="--"; val.style.color="var(--faint)";
+    lab.textContent="—"; lab.style.color="var(--faint)";
+    sub.textContent="今日尚未評分";
+    return;
+  }
+  const col=colorMap[res.light];
+  arc.setAttribute("stroke",col);
+  arc.style.strokeDashoffset = C*(1 - res.score/100);
+  val.textContent=res.score; val.style.color=col;
+  lab.textContent = res.light==="go"?"GO":res.light==="hold"?"HOLD":"STOP";
+  lab.style.color=col;
+  sub.textContent = res.light==="go"?"準備充足":res.light==="hold"?"謹慎調節":"優先恢復";
+}
+function paintVerdict(res, wristOn){
+  const v=document.getElementById("verdict");
+  const flag=document.getElementById("vFlag");
+  v.classList.remove("go","hold","stop");
+  if(res.score==null){
+    document.getElementById("vTitle").textContent="先完成下方評分";
+    document.getElementById("vDose").textContent="";
+    document.getElementById("vText").textContent="拉動下方滑桿與填入睡眠時數，儀錶會即時預覽今日準備度；按「儲存今日」記錄下來。";
+    flag.style.display="none";
+    return;
+  }
+  v.classList.add(res.light);
+  const r=REC[res.light];
+  document.getElementById("vTitle").textContent=r.title;
+  document.getElementById("vDose").textContent=r.dose;
+  document.getElementById("vText").textContent=r.text;
+  const notes=[...res.flags];
+  if(wristOn) notes.push("右腕不適：今日避免手腕背屈＋尺側偏移負重（伏地挺身、plank、front rack、大重量啞鈴臥推、Dip 等）；改中立握、低剪力動作。");
+  if(notes.length){
+    flag.style.display="flex";
+    flag.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+notes.join(" ")+'</span>';
+  } else flag.style.display="none";
+}
+
+/* ---------- read current form into entry ---------- */
+function readForm(){
+  const e={};
+  SUBS.forEach(s=>{ e[s.id]=parseInt(document.getElementById("sl_"+s.id).value,10); });
+  const sh=parseFloat(document.getElementById("sleepH").value); if(!isNaN(sh)) e.sleepH=sh;
+  const rhr=parseFloat(document.getElementById("rhr").value); if(!isNaN(rhr)) e.rhr=rhr;
+  const hrv=parseFloat(document.getElementById("hrv").value); if(!isNaN(hrv)) e.hrv=hrv;
+  const grip=parseFloat(document.getElementById("grip").value); if(!isNaN(grip)) e.grip=grip;
+  e.wrist=document.getElementById("wristFlag").classList.contains("on");
+  return e;
+}
+
+/* ---------- live preview ---------- */
+function refreshDeltas(){
+  const map=[["rhr","rhrDelta","bpm",true],["hrv","hrvDelta","ms",false],["grip","gripDelta","kg",false]];
+  map.forEach(([f,elId,unit,hiBad])=>{
+    const el=document.getElementById(elId);
+    const b=baselineFor(f,todayKey());
+    const cur=parseFloat(document.getElementById(f).value);
+    if(b.avg==null){ el.className="delta base"; el.textContent=b.n>0?("基線 "+b.n+"/4"):"—"; return; }
+    if(isNaN(cur)){ el.className="delta base"; el.textContent="基線 "+b.avg.toFixed(f==="grip"?1:0); return; }
+    const d=cur-b.avg;
+    const bad = hiBad ? d>0 : d<0;   // rhr高=壞；hrv/grip低=壞
+    el.className="delta "+(Math.abs(d)<0.05?"base":(bad?"up":"dn"));
+    el.textContent=(d>=0?"+":"")+d.toFixed(f==="grip"?1:0)+" vs基線";
+  });
+}
+function preview(){
+  const e=readForm();
+  const res=computeReadiness(e, todayKey());
+  paint(res);
+  paintVerdict(res, e.wrist);
+  refreshDeltas();
+}
+
+/* ---------- build sliders ---------- */
+function buildSliders(){
+  const wrap=document.getElementById("sliders");
+  wrap.innerHTML="";
+  SUBS.forEach(s=>{
+    const d=document.createElement("div"); d.className="slider";
+    d.innerHTML=`
+      <div class="top"><span class="name">${s.name}</span><span class="score" id="sc_${s.id}">3</span></div>
+      <input type="range" min="1" max="5" step="1" value="3" id="sl_${s.id}">
+      <div class="pips"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="ends"><span>${s.lo}</span><span>${s.hi}</span></div>`;
+    wrap.appendChild(d);
+    const inp=d.querySelector("input");
+    inp.addEventListener("input",()=>{ document.getElementById("sc_"+s.id).textContent=inp.value; preview(); });
+  });
+}
+
+/* ---------- trend chart ---------- */
+function drawTrend(){
+  const cv=document.getElementById("trend"), ctx=cv.getContext("2d");
+  const W=cv.width, H=cv.height, pad={l:34,r:12,t:14,b:24};
+  ctx.clearRect(0,0,W,H);
+  const data=load();
+  const keys=Object.keys(data).sort().slice(-30);
+  document.getElementById("trendRange").textContent="近 "+Math.min(30,Math.max(keys.length,14))+" 天";
+  const pts=keys.map(k=>({k, r:computeReadiness(data[k],k).score})).filter(p=>p.r!=null);
+  const empty=document.getElementById("trendEmpty");
+  if(pts.length===0){ empty.style.display="block"; cv.style.display="none"; return; }
+  empty.style.display="none"; cv.style.display="block";
+  const plotW=W-pad.l-pad.r, plotH=H-pad.t-pad.b;
+  const x=i=>pad.l + (pts.length===1? plotW/2 : plotW*i/(pts.length-1));
+  const y=v=>pad.t + plotH*(1-v/100);
+  // threshold bands
+  const bands=[[70,100,"rgba(78,201,138,.08)"],[50,70,"rgba(242,182,76,.07)"],[0,50,"rgba(242,104,90,.07)"]];
+  bands.forEach(([a,b,c])=>{ ctx.fillStyle=c; ctx.fillRect(pad.l,y(b),plotW,y(a)-y(b)); });
+  // gridlines + labels
+  ctx.strokeStyle="#252d3a"; ctx.fillStyle="#5b6576"; ctx.font="11px ui-monospace,monospace"; ctx.lineWidth=1;
+  [0,50,70,100].forEach(v=>{ ctx.beginPath(); ctx.moveTo(pad.l,y(v)); ctx.lineTo(W-pad.r,y(v)); ctx.stroke();
+    ctx.textAlign="right"; ctx.fillText(v,pad.l-6,y(v)+4); });
+  // area + line
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const px=x(i),py=y(p.r); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+  ctx.strokeStyle="#f2b64c"; ctx.lineWidth=2; ctx.stroke();
+  // points
+  const col=r=>r>=70?"#4ec98a":r>=50?"#f2b64c":"#f2685a";
+  pts.forEach((p,i)=>{ ctx.beginPath(); ctx.fillStyle=col(p.r); ctx.arc(x(i),y(p.r),4,0,7); ctx.fill();
+    ctx.strokeStyle="#0c0f14"; ctx.lineWidth=2; ctx.stroke(); });
+  // x labels (first / last)
+  ctx.fillStyle="#5b6576"; ctx.textAlign="center"; ctx.font="10px ui-monospace,monospace";
+  const md=k=>k.slice(5).replace("-","/");
+  ctx.fillText(md(pts[0].k),x(0),H-6);
+  if(pts.length>1) ctx.fillText(md(pts[pts.length-1].k),x(pts.length-1),H-6);
+}
+
+/* ---------- baseline panel ---------- */
+function drawBaseline(){
+  const g=document.getElementById("baseGrid"); g.innerHTML="";
+  const cells=[
+    ["準備度","score","",0],
+    ["睡眠","sleepH","hr",1],
+    ["RHR","rhr","bpm",0],
+    ["HRV","hrv","ms",0],
+    ["握力","grip","kg",1],
+    ["主觀均分","_sub","/5",1],
+  ];
+  const data=load(); const keys=Object.keys(data).sort().slice(-14);
+  cells.forEach(([label,field,unit,dp])=>{
+    let vals;
+    if(field==="score") vals=keys.map(k=>computeReadiness(data[k],k).score).filter(v=>v!=null);
+    else if(field==="_sub") vals=keys.map(k=>{let s=0,c=0;SUBS.forEach(x=>{if(typeof data[k][x.id]==="number"){s+=data[k][x.id];c++;}});return c?s/c:null;}).filter(v=>v!=null);
+    else vals=keys.map(k=>data[k][field]).filter(v=>typeof v==="number"&&!isNaN(v));
+    const cell=document.createElement("div"); cell.className="base-cell";
+    if(vals.length===0){ cell.innerHTML=`<div class="k">${label}</div><div class="v">—</div><div class="n">尚無資料</div>`; }
+    else{
+      const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+      cell.innerHTML=`<div class="k">${label}</div><div class="v">${avg.toFixed(dp)}<small> ${unit}</small></div><div class="n">n=${vals.length}${vals.length<4&&field!=="score"&&field!=="_sub"?" · 建立中":""}</div>`;
+    }
+    g.appendChild(cell);
+  });
+}
+
+/* ---------- history ---------- */
+function drawHistory(){
+  const card=document.getElementById("histCard");
+  const empty=document.getElementById("histEmpty");
+  const data=load(); const keys=Object.keys(data).sort().reverse().slice(0,14);
+  card.querySelectorAll(".hist-row").forEach(n=>n.remove());
+  if(keys.length===0){ empty.style.display="block"; return; }
+  empty.style.display="none";
+  keys.forEach(k=>{
+    const res=computeReadiness(data[k],k);
+    const col=res.light==="go"?"var(--go)":res.light==="hold"?"var(--hold)":res.light==="stop"?"var(--stop)":"var(--faint)";
+    const e=data[k];
+    const bits=[]; if(typeof e.sleepH==="number")bits.push(e.sleepH+"h"); if(e.wrist)bits.push("腕");
+    const row=document.createElement("div"); row.className="hist-row";
+    row.innerHTML=`<span class="dot" style="background:${col}"></span>
+      <span class="d">${k.slice(5)}</span>
+      <span class="r" style="color:${col}">${res.score??"--"}</span>
+      <span class="bits">${bits.join(" · ")}</span>`;
+    row.addEventListener("click",()=>loadEntry(k));
+    card.appendChild(row);
+  });
+}
+
+/* ---------- load an entry into form (edit) ---------- */
+function loadEntry(k){
+  const e=load()[k]; if(!e) return;
+  SUBS.forEach(s=>{ const v=typeof e[s.id]==="number"?e[s.id]:3; document.getElementById("sl_"+s.id).value=v; document.getElementById("sc_"+s.id).textContent=v; });
+  document.getElementById("sleepH").value = typeof e.sleepH==="number"?e.sleepH:"";
+  document.getElementById("rhr").value = typeof e.rhr==="number"?e.rhr:"";
+  document.getElementById("hrv").value = typeof e.hrv==="number"?e.hrv:"";
+  document.getElementById("grip").value = typeof e.grip==="number"?e.grip:"";
+  document.getElementById("wristFlag").classList.toggle("on", !!e.wrist);
+  if(!document.getElementById("objBody").classList.contains("open") && (e.rhr||e.hrv||e.grip)){
+    document.getElementById("objBody").classList.add("open");
+    document.getElementById("objToggle").classList.add("open");
+    document.getElementById("objToggle").querySelector("span").textContent="收合穿戴裝置指標";
+  }
+  preview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- save ---------- */
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  const e=readForm();
+  const data=load(); data[todayKey()]=e; save(data);
+  const t=document.getElementById("toast"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1600);
+  drawTrend(); drawBaseline(); drawHistory(); preview();
+});
+
+/* ---------- objective toggle ---------- */
+document.getElementById("objToggle").addEventListener("click",e=>{
+  const b=document.getElementById("objBody"), btn=document.getElementById("objToggle");
+  b.classList.toggle("open"); btn.classList.toggle("open");
+  btn.querySelector("span").textContent = b.classList.contains("open")?"收合穿戴裝置指標":"展開穿戴裝置指標（選填）";
+});
+document.getElementById("wristFlag").addEventListener("click",()=>{
+  document.getElementById("wristFlag").classList.toggle("on"); preview();
+});
+["rhr","hrv","grip","sleepH"].forEach(id=>document.getElementById(id).addEventListener("input",preview));
+
+/* ---------- data export / import / clear ---------- */
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="readiness-backup-"+todayKey()+".json"; a.click();
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+    const inc=JSON.parse(r.result); const cur=load();
+    Object.keys(inc).forEach(k=>{ cur[k]=inc[k]; }); save(cur);
+    drawTrend();drawBaseline();drawHistory();
+    const d=load()[todayKey()]; if(d) loadEntry(todayKey());
+    alert("已匯入並合併 "+Object.keys(inc).length+" 天資料。");
+  }catch(e){ alert("匯入失敗：檔案格式不正確。"); } };
+  r.readAsText(f); ev.target.value="";
+});
+document.getElementById("clearBtn").addEventListener("click",()=>{
+  if(confirm("確定清除全部紀錄？此動作無法復原。建議先匯出備份。")){
+    localStorage.removeItem(KEY); drawTrend();drawBaseline();drawHistory();
+    buildSliders(); ["sleepH","rhr","hrv","grip"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("wristFlag").classList.remove("on"); preview();
+  }
+});
+
+/* ---------- iOS home-screen icon (runtime PNG) + manifest ---------- */
+function makeIcon(){
+  const c=document.createElement("canvas"); c.width=c.height=180; const x=c.getContext("2d");
+  x.fillStyle="#0c0f14"; x.fillRect(0,0,180,180);
+  x.lineWidth=14; x.lineCap="round";
+  x.beginPath(); x.arc(90,90,58,0,2*Math.PI); x.strokeStyle="#1b212c"; x.stroke();
+  x.beginPath(); x.arc(90,90,58,-Math.PI/2, -Math.PI/2 + 2*Math.PI*0.72); x.strokeStyle="#f2b64c"; x.stroke();
+  x.fillStyle="#f2b64c"; x.font="700 46px ui-monospace,monospace"; x.textAlign="center"; x.textBaseline="middle";
+  x.fillText("R",90,94);
+  try{ document.getElementById("touchIcon").href=c.toDataURL("image/png"); }catch(e){}
+  const man={name:"訓練準備度",short_name:"READY",display:"standalone",background_color:"#0c0f14",theme_color:"#0c0f14",
+    icons:[{src:c.toDataURL("image/png"),sizes:"180x180",type:"image/png"}]};
+  try{ document.getElementById("manifestLink").href="data:application/json,"+encodeURIComponent(JSON.stringify(man)); }catch(e){}
+}
+
+/* ---------- init ---------- */
+function init(){
+  const d=new Date();
+  document.getElementById("todayDate").textContent=(d.getMonth()+1)+"/"+d.getDate();
+  document.getElementById("todayWeek").textContent="星期"+WEEK[d.getDay()];
+  const standalone = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  if(!standalone && /iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById("iosHint").style.display="block";
+  buildSliders();
+  const existing=load()[todayKey()];
+  if(existing) loadEntry(todayKey()); else preview();
+  drawTrend(); drawBaseline(); drawHistory();
+  makeIcon();
+}
+init();
+</script>
+</body>
+</html>
